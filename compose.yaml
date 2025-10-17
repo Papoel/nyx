@@ -1,0 +1,114 @@
+services:
+
+  ########################### MySQL ##########################
+  database:
+    image: mysql:latest
+    platform: linux/x86_64
+    container_name: db_nyx
+    restart: always
+    volumes:
+      - database_data:/var/lib/mysql
+    environment:
+      MYSQL_DATABASE: db_nyx
+      MYSQL_ROOT_PASSWORD: ""
+      MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+    networks:
+      - database_network
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      timeout: 20s
+      retries: 10
+  ########################### MySQL ##########################
+
+  ########################### MariaDb (MySQL) ##########################
+  #  database:
+  #    image: mariadb:latest
+  #    platform: linux/x86_64
+  #    container_name: db_nyx
+  #    restart: always
+  #    volumes:
+  #      - database_data:/var/lib/mysql
+  #    environment:
+  #      MYSQL_DATABASE: db_nyx
+  #      MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
+  #    networks:
+  #      - database_network
+  #    ports:
+  #      - "3306:3306"
+  ########################### MariaDb (MySQL) ##########################
+
+  ########################### phpMyAdmin ############################
+  phpmyadmin:
+    image: phpmyadmin
+    container_name: phpMyAdmin_nyx
+    restart: always
+    depends_on:
+      - database
+    ports:
+      - "8085:80"
+    environment:
+      PMA_HOST: database
+    networks:
+      - database_network
+  ########################### phpMyAdmin ############################
+
+  ############################# MailDev #############################
+  # maildev:
+  #   image: maildev/maildev
+  #   container_name: maildev_nyx
+  #     command: bin/maildev --web 80 --smtp 25 --hide-extensions STARTTLS
+  #     ports:
+  #     - "8081:80"
+  #     - "1025:25"
+  #   restart: always
+  #   networks:
+  #    - maildev_network
+  ############################# MailDev #############################
+
+  ######################## Postgres (commenté) ##########################
+  # database:
+  #   image: postgres:15
+  #   platform: linux/x86_64
+  #   container_name: db_springboot
+  #   restart: always
+  #   volumes:
+  #     - database_data:/var/lib/postgresql/data
+  #   environment:
+  #     POSTGRES_USER: user
+  #     POSTGRES_PASSWORD: password
+  #     POSTGRES_DB: db_springboot
+  #   ports:
+  #     - "5432:5432"
+  #   networks:
+  #     - database_network
+  ######################## Postgres (commenté) ##########################
+
+  ######################## Adminer (commenté) ##########################
+  # adminer:
+  #   image: adminer
+  #   container_name: adminer_springboot
+  #   restart: always
+  #   environment:
+  #     ADMINER_DEFAULT_SYSTEM: PostgreSQL
+  #     ADMINER_DEFAULT_SERVER: database
+  #     ADMINER_DEFAULT_USERNAME: user
+  #     ADMINER_DEFAULT_PASSWORD: password
+  #     ADMINER_DEFAULT_DATABASE: db_springboot
+  #     ADMINER_DESIGN: dracula
+  #     ADMINER_PLUGINS: tables-filter
+  #   depends_on:
+  #     - database
+  #   ports:
+  #     - "8085:8080"
+  #   networks:
+  #     - database_network
+  ######################## Adminer (commenté) ##########################
+
+volumes:
+  database_data:
+
+networks:
+  database_network:
+  # maildev_network:
