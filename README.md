@@ -1,11 +1,12 @@
 # 🌓 Nyx
 
 <p align="center">
+  <img src="https://wakatime.com/badge/user/b00c68bd-cbed-409e-a2c0-719a6f4ea11a/project/afbf0b1b-9bd9-4b05-ab0a-e9c2b5018f74.svg" alt="Wakatime Project">    
   <img src="https://img.shields.io/badge/Java-25-orange?logo=openjdk&logoColor=white" alt="Java 25">
   <img src="https://img.shields.io/badge/Spring%20Boot-3.5.6-brightgreen?logo=springboot&logoColor=white" alt="Spring Boot">
-  <img src="https://img.shields.io/badge/Angular-17-red?logo=angular&logoColor=white" alt="Angular 17">
+  <img src="https://img.shields.io/badge/Angular-20.3.6-red?logo=angular&logoColor=white" alt="Angular 20.3.6">
   <img src="https://img.shields.io/badge/Docker-Ready-blue?logo=docker&logoColor=white" alt="Docker Ready">
-  <img src="https://img.shields.io/badge/Made%20with-%E2%9D%A4-lightpink" alt="Made with love">
+
 </p>
 
 > **Nyx** est un projet d’apprentissage visant à explorer l’écosystème **Java**, **Spring Boot** et **Angular** à travers une application complète, du backend au frontend.

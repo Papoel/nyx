@@ -8,7 +8,7 @@
 
  :: Spring Boot ::                (v3.5.6)
 
-2025-10-17T16:22:30.580+02:00  INFO 7878 --- [nyx-app] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8000 (http)
+2025-10-27T18:48:32.069+01:00  INFO 11755 --- [nyx-app] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8000 (http)
 Hibernate: 
     create table employee (
         id bigint not null auto_increment,
@@ -20,5 +20,16 @@ Hibernate:
         updated_at datetime(6),
         primary key (id)
     ) engine=InnoDB
-2025-10-17T16:22:31.935+02:00  INFO 7878 --- [nyx-app] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8000 (http) with context path '/'
+2025-10-27T18:48:34.479+01:00  INFO 11755 --- [nyx-app] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8000 (http) with context path '/'
 http://localhost:8000
+Hibernate: 
+    select
+        e1_0.id,
+        e1_0.created_at,
+        e1_0.email,
+        e1_0.firstname,
+        e1_0.lastname,
+        e1_0.password,
+        e1_0.updated_at 
+    from
+        employee e1_0

@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 @Slf4j
 @RestController
-@RequestMapping("/employees")
+@RequestMapping("${com.papoel.nyx.api.prefix}/employees") // prefix="api/v1/"
 @RequiredArgsConstructor
 public class EmployeeController {
 
@@ -21,7 +21,6 @@ public class EmployeeController {
      */
     @GetMapping
     public ResponseEntity<Iterable<Employee>> listEmployees() {
-        log.info("Requête GET /employees");
         Iterable<Employee> employees = employeeServices.list();
         return ResponseEntity.ok(employees);
     }
