@@ -37,10 +37,18 @@ public class EmployeeServicesImplementation implements EmployeeServices {
     public Employee update(Long id, Employee employee) {
         return employeeRepository.findById(id)
             .map(e -> {
+                // Mise à jour des champs obligatoires
                 e.setFirstname(employee.getFirstname());
                 e.setLastname(employee.getLastname());
                 e.setEmail(employee.getEmail());
-                e.setPassword(employee.getPassword());
+                
+                // ⚠️ IMPORTANT : Le mot de passe n'est mis à jour QUE s'il est fourni
+                // Cela permet de modifier un employé sans toucher à son mot de passe
+                // Si le password est null ou vide, on conserve l'ancien mot de passe
+                if (employee.getPassword() != null && !employee.getPassword().isEmpty()) {
+                    e.setPassword(employee.getPassword());
+                }
+                // Sinon, on ne touche pas au password existant
 
                 return employeeRepository.save(e);
             }).orElseThrow(() -> new EmployeeException(id));

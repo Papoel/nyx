@@ -1,1 +1,339 @@
-<p>employee-update works!</p>
+<!-- 
+============================================================================
+CONTAINER PRINCIPAL - Layout responsive avec marges adaptatives
+============================================================================
+max-w-7xl : largeur maximale de 1280px
+mx-auto : centre horizontalement
+px-4 sm:px-6 lg:px-8 : padding horizontal responsive (4 sur mobile, 6 sur tablet, 8 sur desktop)
+py-8 : padding vertical de 32px
+-->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+	<!-- 
+	============================================================================
+	NOTIFICATIONS TOAST - Zone fixée en haut à droite pour les messages
+	============================================================================
+	Cette section affiche les notifications de succès ou d'erreur
+	*ngFor : boucle sur chaque toast dans le flux Observable toasts$
+	| async : pipe Angular qui souscrit automatiquement à l'Observable
+	-->
+	<div class="fixed top-5 right-5 z-50 space-y-4">
+		<!-- 
+		Boucle sur chaque notification
+		[id] : liaison de propriété pour l'attribut HTML id
+		class : classes Tailwind pour l'apparence et l'animation
+		-->
+		<div *ngFor="let toast of toasts$ | async" 
+			 [id]="'toast-' + toast.id"
+			 class="flex items-center w-full max-w-xs p-4 text-gray-500 bg-white rounded-lg shadow-lg dark:text-gray-400 dark:bg-gray-800 animate-slide-in"
+			 role="alert">
+			
+			<!-- 
+			ICÔNE DE SUCCÈS - Affichée seulement si toast.type === 'success'
+			*ngIf : directive conditionnelle Angular
+			-->
+			<div *ngIf="toast.type === 'success'" 
+				 class="inline-flex items-center justify-center shrink-0 w-8 h-8 text-green-500 bg-green-100 rounded-lg dark:bg-green-800 dark:text-green-200">
+				<svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+					<path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5Zm3.707 8.207-4 4a1 1 0 0 1-1.414 0l-2-2a1 1 0 0 1 1.414-1.414L9 10.586l3.293-3.293a1 1 0 0 1 1.414 1.414Z"/>
+				</svg>
+				<span class="sr-only">Check icon</span>
+			</div>
+
+			<!-- 
+			ICÔNE D'ERREUR - Affichée seulement si toast.type === 'danger'
+			-->
+			<div *ngIf="toast.type === 'danger'" 
+				 class="inline-flex items-center justify-center shrink-0 w-8 h-8 text-red-500 bg-red-100 rounded-lg dark:bg-red-800 dark:text-red-200">
+				<svg class="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 20">
+					<path d="M10 .5a9.5 9.5 0 1 0 9.5 9.5A9.51 9.51 0 0 0 10 .5Zm3.707 11.793a1 1 0 1 1-1.414 1.414L10 11.414l-2.293 2.293a1 1 0 0 1-1.414-1.414L8.586 10 6.293 7.707a1 1 0 0 1 1.414-1.414L10 8.586l2.293-2.293a1 1 0 0 1 1.414 1.414L11.414 10l2.293 2.293Z"/>
+				</svg>
+				<span class="sr-only">Error icon</span>
+			</div>
+
+			<!-- 
+			MESSAGE DU TOAST
+			{{ }} : interpolation Angular pour afficher une variable
+			-->
+			<div class="ms-3 text-sm font-normal">{{ toast.message }}</div>
+
+			<!-- 
+			BOUTON DE FERMETURE
+			(click) : événement Angular appelant la méthode dismissToast()
+			-->
+			<button type="button" 
+					(click)="dismissToast(toast.id)"
+					class="ms-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-gray-900 rounded-lg focus:ring-2 focus:ring-gray-300 p-1.5 hover:bg-gray-100 inline-flex items-center justify-center h-8 w-8 dark:text-gray-500 dark:hover:text-white dark:bg-gray-800 dark:hover:bg-gray-700" 
+					aria-label="Close">
+				<span class="sr-only">Close</span>
+				<svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
+					<path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
+				</svg>
+			</button>
+		</div>
+	</div>
+
+	<!-- 
+	============================================================================
+	CONTENEUR DU FORMULAIRE - Centré avec largeur maximale
+	============================================================================
+	-->
+	<div class="max-w-2xl mx-auto">
+		
+		<!-- 
+		EN-TÊTE - Titre et description de la page
+		-->
+		<div class="mb-8">
+			<h2 class="text-3xl font-bold text-gray-900 mb-2">Modifier un employé</h2>
+			<p class="text-gray-600">Mettez à jour les informations ci-dessous.</p>
+		</div>
+
+		<!-- 
+		============================================================================
+		FORMULAIRE PRINCIPAL
+		============================================================================
+		(ngSubmit) : événement déclenché lors de la soumission du formulaire
+		#updateForm="ngForm" : référence template pour accéder au formulaire
+		-->
+		<form (ngSubmit)="onSubmit()" #updateForm="ngForm" class="bg-white rounded-xl shadow-lg p-8 space-y-6">
+			
+			<!-- 
+			============================================================================
+			CHAMP EMAIL avec validation visuelle
+			============================================================================
+			-->
+			<div class="space-y-2">
+				<!-- 
+				LABEL avec classes CSS dynamiques selon l'état
+				[class.nom-classe]="condition" : ajoute la classe si condition = true
+				-->
+				<label 
+					for="email" 
+					class="block text-sm font-medium"
+					[class.text-green-700]="isEmailValid() && email.length > 0"
+					[class.text-red-700]="!isEmailValid() && email.length > 0"
+					[class.text-gray-700]="email.length === 0"
+				>
+					Adresse email
+				</label>
+
+				<!-- 
+				INPUT EMAIL
+				[(ngModel)] : liaison bidirectionnelle (two-way binding)
+				  - Affiche la valeur de la propriété "email" du composant
+				  - Met à jour cette propriété quand l'utilisateur tape
+				[class] : liaison pour définir dynamiquement les classes CSS
+				name : obligatoire avec ngModel pour identifier le champ
+				-->
+				<input
+					type="email"
+					id="email"
+					name="email"
+					[(ngModel)]="email"
+					[class]="getEmailInputClass()"
+					placeholder="you@example.com"
+					required
+				/>
+
+				<!-- 
+				MESSAGE DE VALIDATION - Succès
+				*ngIf : affiche l'élément seulement si la condition est vraie
+				-->
+				<p *ngIf="isEmailValid() && email.length > 0" class="text-sm text-green-600">
+					<span class="font-medium">✓</span> Email valide
+				</p>
+
+				<!-- MESSAGE DE VALIDATION - Erreur -->
+				<p *ngIf="!isEmailValid() && email.length > 0" class="text-sm text-red-600">
+					<span class="font-medium">✗</span> Email invalide
+				</p>
+			</div>
+
+			<!-- 
+			============================================================================
+			SECTION MOT DE PASSE AVEC INFORMATION
+			============================================================================
+			-->
+			<div class="space-y-4">
+				
+				<!-- 
+				COMPOSANT D'INFORMATION - Alerte informative bleue
+				Ce composant explique clairement à l'utilisateur que le mot de passe est optionnel
+				bg-blue-50 : fond bleu très clair
+				border-l-4 border-blue-400 : bordure gauche bleue épaisse (style moderne)
+				-->
+				<div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-r-lg">
+					<div class="flex items-start">
+						<!-- ICÔNE D'INFORMATION -->
+						<div class="flex-shrink-0">
+							<svg class="h-5 w-5 text-blue-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+								<path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+							</svg>
+						</div>
+						<!-- TEXTE D'INFORMATION -->
+						<div class="ml-3 flex-1">
+							<p class="text-sm text-blue-700 font-medium">
+								💡 Modification du mot de passe
+							</p>
+							<p class="mt-1 text-sm text-blue-600">
+								Les champs de mot de passe sont <strong>optionnels</strong>. 
+								Si vous ne souhaitez pas modifier le mot de passe, laissez-les simplement vides. 
+								Le mot de passe actuel sera conservé.
+							</p>
+						</div>
+					</div>
+				</div>
+
+				<!-- 
+				CHAMPS MOT DE PASSE - Grid responsive (1 colonne mobile, 2 colonnes desktop)
+				-->
+				<div class="grid md:grid-cols-2 gap-6">
+				
+				<!-- 
+				CHAMP MOT DE PASSE
+				-->
+				<div class="space-y-2">
+					<label for="password" class="block text-sm font-medium text-gray-700">
+						Nouveau mot de passe (optionnel)
+					</label>
+					<input
+						type="password"
+						id="password"
+						name="password"
+						[(ngModel)]="password"
+						(input)="checkPasswordMatch()"
+						class="w-full px-4 py-3 text-gray-600 placeholder:text-gray-400 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors outline-none"
+						placeholder="••••••••"
+					/>
+					<p class="text-xs text-gray-500">Laissez vide pour conserver le mot de passe actuel</p>
+				</div>
+
+				<!-- 
+				CHAMP CONFIRMATION MOT DE PASSE avec validation visuelle
+				(input) : événement déclenché à chaque caractère tapé
+				-->
+				<div class="space-y-2">
+					<label
+						for="confirm_password"
+						class="block text-sm font-medium"
+						[class.text-green-700]="passwordsMatch && confirmPassword"
+						[class.text-red-700]="!passwordsMatch && confirmPassword && password.length > 0"
+						[class.text-gray-700]="!confirmPassword || password.length === 0"
+					>
+						Confirmer le mot de passe
+					</label>
+					<input
+						type="password"
+						id="confirm_password"
+						name="confirm_password"
+						[(ngModel)]="confirmPassword"
+						(input)="checkPasswordMatch()"
+						[class]="getPasswordInputClass()"
+						placeholder="••••••••"
+					/>
+
+					<!-- MESSAGE DE SUCCÈS - Mots de passe identiques -->
+					<p *ngIf="passwordsMatch && confirmPassword" class="text-sm text-green-600">
+						<span class="font-medium">✓</span> Les mots de passe correspondent!
+					</p>
+
+					<!-- MESSAGE D'ERREUR - Mots de passe différents -->
+					<p *ngIf="!passwordsMatch && confirmPassword && password.length > 0" class="text-sm text-red-600">
+						<span class="font-medium">✗</span> Les mots de passe ne correspondent pas!
+					</p>
+				</div>
+			</div>
+			<!-- Fin de la div grid des mots de passe -->
+			
+			</div>
+			<!-- Fin de la section mot de passe avec information -->
+
+			<!-- 
+			============================================================================
+			CHAMPS PRÉNOM ET NOM - Grid responsive
+			============================================================================
+			-->
+			<div class="grid md:grid-cols-2 gap-6">
+				
+				<!-- CHAMP PRÉNOM -->
+				<div class="space-y-2">
+					<label for="first_name" class="block text-sm font-medium text-gray-700">
+						Prénom
+					</label>
+					<input
+						type="text"
+						id="first_name"
+						name="first_name"
+						[(ngModel)]="firstname"
+						class="w-full px-4 py-3 text-gray-600 placeholder:text-gray-400 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors outline-none"
+						placeholder="Bruce"
+						required
+					/>
+				</div>
+
+				<!-- CHAMP NOM -->
+				<div class="space-y-2">
+					<label for="last_name" class="block text-sm font-medium text-gray-700">
+						Nom
+					</label>
+					<input
+						type="text"
+						id="last_name"
+						name="last_name"
+						[(ngModel)]="lastname"
+						class="w-full px-4 py-3 text-gray-600 placeholder:text-gray-400 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors outline-none"
+						placeholder="Wayne"
+						required
+					/>
+				</div>
+			</div>
+
+			<!-- 
+			============================================================================
+			BOUTONS D'ACTION - Mettre à jour et Annuler
+			============================================================================
+			-->
+			<div class="flex gap-4 pt-4">
+				
+				<!-- 
+				BOUTON METTRE À JOUR
+				[disabled] : désactive le bouton si le formulaire est invalide
+				[class] : applique des classes CSS différentes selon l'état
+				  - Bleu cliquable si formulaire valide
+				  - Gris non cliquable si formulaire invalide
+				-->
+				<button
+					type="submit"
+					[disabled]="!isFormValid()"
+					[class]="isFormValid() 
+						? 'flex-1 bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg hover:bg-blue-700 focus:ring-4 focus:ring-blue-300 transition-colors cursor-pointer' 
+						: 'flex-1 bg-gray-300 text-gray-500 font-semibold py-3 px-6 rounded-lg transition-colors cursor-not-allowed'"
+				>
+					Mettre à jour
+				</button>
+
+				<!-- 
+				BOUTON ANNULER
+				type="button" : important pour éviter de soumettre le formulaire
+				(click) : appelle la méthode cancel() qui redirige vers /employees
+				-->
+				<button
+					type="button"
+					(click)="cancel()"
+					class="px-6 py-3 border border-gray-300 text-gray-700 font-semibold rounded-lg hover:bg-gray-50 transition-colors"
+				>
+					Annuler
+				</button>
+			</div>
+		</form>
+
+		<!-- 
+		============================================================================
+		LIEN RETOUR - Optionnel, pour retourner à la liste
+		============================================================================
+		-->
+		<p class="text-center text-sm text-gray-600 mt-6">
+			<a routerLink="/employees" class="text-blue-600 hover:text-blue-700 font-medium">← Retour à la liste des employés</a>
+		</p>
+	</div>
+</div>
